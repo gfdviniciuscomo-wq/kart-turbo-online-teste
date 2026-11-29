@@ -6696,7 +6696,8 @@ function onlHostMsg(sl,d){if(!d)return;
  if(d.t==='oi'){ONL.nomes[sl]=String(d.nome||'Jogador').slice(0,12);onlSala()}
  else if(d.t==='S'){ONL.net[sl]={a:d.a,t:performance.now()}}
  else if(d.t==='U'){for(var i=1;i<4;i++)if(i!==sl&&ONL.con[i])onlEnv(ONL.con[i].c,{t:'U',slot:sl,it:d.it});onlUsou(sl,d.it)}
- else if(d.t==='pong'){ONL.rtt[sl]=performance.now()-d.n}}
+ else if(d.t==='pong'){ONL.rtt[sl]=performance.now()-d.n}
+ else if(d.t==='C'){var cm=String(d.m||'').slice(0,40),cn=ONL.nomes[sl]||('Jogador '+(sl+1));for(var ci=1;ci<4;ci++)if(ci!==sl&&ONL.con[ci])onlEnv(ONL.con[ci].c,{t:'C',n:cn,m:cm});onlFeed(cn,cm)}}
 function onlGuestMsg(d){if(!d)return;
  if(d.t==='bemvindo'){ONL.slot=d.slot;if(d.pista!==PISTA){try{var c=JSON.parse(localStorage.getItem('kartTurboCfg')||'{}');c.pista=d.pista;localStorage.setItem('kartTurboCfg',JSON.stringify(c));sessionStorage.setItem('ktOnl',JSON.stringify({code:ONL.code,nome:ONL.nome}))}catch(e){}onlMsg('Carregando a pista da sala…');setTimeout(function(){location.reload()},400);return}
   ONL.ativo=true;try{var s=ONL.peer.connect('ktrace-'+ONL.code,{reliable:false,metadata:{ch:'s',slot:d.slot}});ONL.up.s=s;s.on('data',function(x){onlGuestMsg(x)})}catch(e){}onlMsg('');onlTick()}
@@ -6705,7 +6706,8 @@ function onlGuestMsg(d){if(!d)return;
  else if(d.t==='ping'){onlEnv(ONL.up&&ONL.up.c,{t:'pong',n:d.n})}
  else if(d.t==='go'){onlIr(d)}
  else if(d.t==='S'){var t=performance.now();d.k.forEach(function(a){ONL.net[a[0]]={a:a,t:t}})}
- else if(d.t==='U'){onlUsou(d.slot,d.it)}}
+ else if(d.t==='U'){onlUsou(d.slot,d.it)}
+ else if(d.t==='C'){onlFeed(String(d.n||''),String(d.m||'').slice(0,40))}}
 // ---------- estado dos carros ----------
 function onlPack(k,s){return [s,onlR(k.x),onlR(k.z),onlR(k.y),onlR(k.h),onlR(k.v),onlR(k.st),onlR(k.slide),k.dr?k.dr.on|0:0,k.dr?k.dr.dir|0:0,k.nit?1:0,onlR(k.boost),onlR(k.spin),onlR(k.inv),onlR(k.pitch),k.lap|0,onlR(k.prog),k.bi|0,k.fin?1:0,k.fora?1:0,onlR(k.escudo),onlR(k.nitro)]}
 function onlTick(){if(ONL.tick)return;var n=0;ONL.tick=setInterval(function(){n++;
@@ -6767,6 +6769,24 @@ setTimeout(function(){try{var j=sessionStorage.getItem('ktOnl');if(j){sessionSto
 function place(){if(!ONL.corrida){placeOrig();return}
  var slots=[[0,-5.5],[1.5,5.5],[3,-5.5],[4.5,5.5]],G=[2,0,1,3];
  karts.forEach(function(k,q){var s=slots[G[ONL.map[q]]],ix=(N-4-Math.round(s[0]*1.2)+N)%N,c=pts[ix],r=rgt[ix];k.x=c.x+r.x*s[1];k.z=c.z+r.z*s[1];k.h=Math.atan2(tan[ix].x,tan[ix].z);k.v=0;k.st=0;k.bi=ix;k.lap=0;k.boost=0;k.spin=0;k.inv=0;k.slide=0;k.dr.on=0;k.fin=0;k.fo=0;k.prog=ix;k.lane=s[1]*.5})}
+
+// ---------- botao SAIR e chat de zoeira (so durante a corrida online) ----------
+var ONL_FRASES=['😂 Kkkkk','Vou te pegar!','Tá devagar hein','Boa! 👏','Foi sem querer 😅','Revanche!','🔥🔥🔥','Sai da frente!'];
+function onlFeed(n,m){var f=document.getElementById('onlFeed');if(!f)return;var d=document.createElement('div');d.textContent=n+': '+m;f.appendChild(d);while(f.children.length>4)f.removeChild(f.firstChild);setTimeout(function(){try{f.removeChild(d)}catch(e){}},5000)}
+function onlChatEnv(m){m=String(m||'').trim().slice(0,40);if(!m||!ONL.ativo)return;var nm=ONL.nomes[ONL.slot]||ONL.nome||'Eu';onlFeed(nm,m);
+ if(ONL.host){for(var i=1;i<4;i++)if(ONL.con[i])onlEnv(ONL.con[i].c,{t:'C',n:nm,m:m})}else onlEnv(ONL.up&&ONL.up.c,{t:'C',m:m})}
+function onlSair(){ONL.corrida=false;onlFechar();ONL.msg='';try{showMenu()}catch(e){}}
+(function(){var st=document.createElement('style');st.textContent='#onlBar{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:70;display:none;gap:8px}#onlBar button{padding:8px 12px;border-radius:10px;border:2px solid rgba(255,255,255,.4);background:rgba(8,16,36,.78);color:#fff;font:800 13px system-ui,Arial;cursor:pointer}#onlBar .sai{border-color:#ff6b6b}#onlChat{position:fixed;left:50%;top:calc(52px + env(safe-area-inset-top));transform:translateX(-50%);z-index:71;display:none;width:min(92vw,360px);padding:10px;border-radius:12px;background:rgba(8,16,36,.95);border:2px solid #4cc9f0;color:#fff;font-family:system-ui,Arial;box-sizing:border-box}#onlChat button{margin:3px;padding:8px 10px;border-radius:9px;border:0;background:#1f6feb;color:#fff;font:700 14px system-ui,Arial;cursor:pointer}#onlChat input{width:calc(100% - 78px);box-sizing:border-box;padding:8px;border-radius:8px;border:2px solid #31456e;background:#06101f;color:#fff;font-size:16px}#onlFeed{position:fixed;left:50%;top:calc(52px + env(safe-area-inset-top));transform:translateX(-50%);z-index:69;pointer-events:none;width:min(90vw,380px);text-align:center;font:800 15px system-ui,Arial;color:#fff;text-shadow:0 1px 4px #000,0 0 8px #000}#onlFeed div{margin:3px 0;padding:4px 10px;border-radius:10px;background:rgba(0,0,0,.45)}';document.head.appendChild(st);
+ var bar=document.createElement('div');bar.id='onlBar';bar.innerHTML='<button id="onlBC">💬 CHAT</button><button class="sai" id="onlBS">✖ SAIR</button>';document.body.appendChild(bar);
+ var ch=document.createElement('div');ch.id='onlChat';ch.innerHTML=ONL_FRASES.map(function(f,i){return '<button data-i="'+i+'">'+f+'</button>'}).join('')+'<div style="margin-top:6px"><input id="onlTx" maxlength="40" placeholder="Escreva e envie"><button id="onlEv">OK</button></div>';document.body.appendChild(ch);
+ var fe=document.createElement('div');fe.id='onlFeed';document.body.appendChild(fe);
+ [bar,ch].forEach(function(e){['pointerdown','touchstart','mousedown','keydown','keyup','keypress'].forEach(function(t){e.addEventListener(t,function(ev){ev.stopPropagation()})})});
+ document.getElementById('onlBC').onclick=function(){ch.style.display=ch.style.display==='block'?'none':'block'};
+ document.getElementById('onlBS').onclick=function(){if(confirm('Sair da corrida online?'))onlSair()};
+ ch.addEventListener('click',function(ev){var i=ev.target&&ev.target.getAttribute&&ev.target.getAttribute('data-i');if(i!==null&&i!==undefined&&i!==''){onlChatEnv(ONL_FRASES[+i]);ch.style.display='none'}});
+ var env=function(){var t=document.getElementById('onlTx');onlChatEnv(t.value);t.value='';ch.style.display='none'};
+ document.getElementById('onlEv').onclick=env;document.getElementById('onlTx').addEventListener('keydown',function(ev){if(ev.key==='Enter')env()});
+ setInterval(function(){var on=ONL.corrida&&(state==='count'||state==='race'||state==='finish');bar.style.display=on?'flex':'none';if(!on)ch.style.display='none'},250)})();
 /* =====================================================================
    GRAF_LUZ · acabamento de luz e cor do cenario (fase final)
    O jogo ja tem ceu com ciclo de hora, nuvens, bloom, vinheta, raios de sol e
