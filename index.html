@@ -2554,7 +2554,7 @@ function fecharCfg(){cfgAberto=false;document.body.classList.remove('cfg');marca
 /* ---------- PC: pausa, tela cheia, qualidade automática ---------- */
 var paused=false;
 function canPause(){return ovMode==='game'&&(state==='count'||state==='race')}
-function setPause(p){if(p&&!canPause())return;paused=p;$('pz').style.display=p?'flex':'none';zerarTeclas();if(p){sel=0;marcar()}sujo=true;try{if(AC){if(p)AC.suspend();else AC.resume()}}catch(_){}}
+function setPause(p){if(p&&(!canPause()||ONL.corrida))return;paused=p;$('pz').style.display=p?'flex':'none';zerarTeclas();if(p){sel=0;marcar()}sujo=true;try{if(AC){if(p)AC.suspend();else AC.resume()}}catch(_){}}
 function fullscreen(){try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen()}catch(_){}}
 $('pzGo').onclick=function(){setPause(false)};$('pzCfg').onclick=abrirCfg;$('pzMenu').onclick=function(){setPause(false);showMenu()};$('pzQuit').onclick=function(){window.close()};
 document.addEventListener('visibilitychange',function(){if(document.hidden&&canPause())setPause(true)});
