@@ -6699,7 +6699,7 @@ function onlHostMsg(sl,d){if(!d)return;
  else if(d.t==='pong'){ONL.rtt[sl]=performance.now()-d.n}}
 function onlGuestMsg(d){if(!d)return;
  if(d.t==='bemvindo'){ONL.slot=d.slot;if(d.pista!==PISTA){try{var c=JSON.parse(localStorage.getItem('kartTurboCfg')||'{}');c.pista=d.pista;localStorage.setItem('kartTurboCfg',JSON.stringify(c));sessionStorage.setItem('ktOnl',JSON.stringify({code:ONL.code,nome:ONL.nome}))}catch(e){}onlMsg('Carregando a pista da sala…');setTimeout(function(){location.reload()},400);return}
-  ONL.ativo=true;try{var s=ONL.peer.connect('ktrace-'+ONL.code,{reliable:false,metadata:{ch:'s',slot:d.slot}});ONL.up.s=s}catch(e){}onlMsg('');onlTick()}
+  ONL.ativo=true;try{var s=ONL.peer.connect('ktrace-'+ONL.code,{reliable:false,metadata:{ch:'s',slot:d.slot}});ONL.up.s=s;s.on('data',function(x){onlGuestMsg(x)})}catch(e){}onlMsg('');onlTick()}
  else if(d.t==='sala'){ONL.nomes=d.nomes;ONL.ocupado=d.ocupado;onlUI()}
  else if(d.t==='cheio'){onlMsg(d.corrida?'A corrida já começou. Espere ela terminar.':'Sala cheia (4 jogadores).');try{ONL.peer.destroy()}catch(e){}ONL.peer=null}
  else if(d.t==='ping'){onlEnv(ONL.up&&ONL.up.c,{t:'pong',n:d.n})}
@@ -6735,7 +6735,7 @@ function onlMapear(){var o=[];for(var s=0;s<4;s++)if(s!==ONL.slot)o.push(s);ONL.
 function onlTipos(){var n=caixas.length,t=[];for(var f=0;f<n;f+=4){var l=TIPOS.slice();for(var q=3;q>0;q--){var j=Math.floor(Math.random()*(q+1)),x=l[q];l[q]=l[j];l[j]=x}for(q=0;q<4&&f+q<n;q++)t.push(l[q])}return t}
 function onlNomes(){karts.forEach(function(k,q){var s=ONL.map[q],nm=ONL.nomes[s];if(ONL.ocupado[s]&&nm)k.n=nm})}
 function onlComeca(d){ONL.corrida=true;ONL.net={};OP.modo=0;if(d.hora!==undefined)OP.hora=d.hora;if(d.clima!==undefined)OP.clima=d.clima;onlMapear();
- try{$('ov').style.display='none'}catch(e){}startGame(1);if(d.tipos)caixas.forEach(function(c,i){if(d.tipos[i])poeTipo(c,d.tipos[i])});onlNomes();onlUI()}
+ try{$('ov').style.display='none'}catch(e){}startGame(1);if(state==='intro')pularAbertura();if(d.tipos)caixas.forEach(function(c,i){if(d.tipos[i])poeTipo(c,d.tipos[i])});onlNomes();onlUI()}
 function onlIr(d){onlComeca(d)}
 function onlIniciar(){if(!ONL.host||ONL.corrida)return;var d={t:'go',tipos:onlTipos(),hora:OP.hora,clima:OP.clima},mx=0;
  for(var i=1;i<4;i++)if(ONL.con[i]){onlEnv(ONL.con[i].c,d);mx=Math.max(mx,ONL.rtt[i]||0)}
